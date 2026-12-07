@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <!-- Pure-white paper sheet with high-contrast slate border (works on light & dark themes) -->
+  <rect x="16" y="14" width="76" height="100" rx="10" fill="#FFFFFF" stroke="#18181B" stroke-width="5"/>
+  <!-- Minimalist paper text lines -->
+  <rect x="28" y="30" width="38" height="6" rx="3" fill="#18181B"/>
+  <rect x="28" y="44" width="52" height="4.5" rx="2.25" fill="#A1A1AA"/>
+  <rect x="28" y="55" width="46" height="4.5" rx="2.25" fill="#A1A1AA"/>
+  <!-- Highlighted formula bar with rose derivation tether -->
+  <rect x="28" y="68" width="52" height="16" rx="4" fill="#FFF1F2" stroke="#E11D48" stroke-width="2.5"/>
+  <path d="M36 76H50M43 71V81M56 74H72M56 78H68" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Derivation tether curve out to margin card -->
+  <path d="M80 76C94 76 92 52 104 52" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="80" cy="76" r="4" fill="#E11D48"/>
+  <!-- Floating right-margin derivation / AI Q&A badge -->
+  <rect x="92" y="38" width="24" height="30" rx="6" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.5"/>
+  <path d="M99 49H109M99 56H106" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Freehand pen stroke accent at bottom -->
+  <path d="M30 98C38 92 46 103 55 96C62 91 69 99 77 94" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

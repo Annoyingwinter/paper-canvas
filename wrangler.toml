@@ -1,0 +1,15 @@
+name = "paper-viz"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./pi05-canvas"
+binding = "ASSETS"
+
+[vars]
+DEEPSEEK_API_BASE = "https://api.deepseek.com"
+DEEPSEEK_MODEL = "deepseek-chat"
+ALLOW_CUSTOM_API_BASE = "false"
+
+# Put your optional server-side key via Wrangler secret (never commit keys):
+#   npx wrangler secret put DEEPSEEK_API_KEY

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "paper-viz": {
+      "command": "node",
+      "args": [
+        "/abs/path/to/paper-viz/mcp/src/server.mjs",
+        "--data-dir=/abs/path/to/paper-viz-data"
+      ],
+      "env": {
+        "DEEPSEEK_API_KEY": ""
+      }
+    }
+  }
+}

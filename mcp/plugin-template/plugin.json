@@ -1,0 +1,13 @@
+{
+  "name": "paper-viz",
+  "displayName": "Paper Canvas",
+  "version": "2.0.0",
+  "description": "Pure-white infinite-canvas paper reader & MCP App: load arXiv or local LaTeX papers, inspect multi-step formula derivation chains, draw vector handwriting, and ask AI with box-selection.",
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/Annoyingwinter/paper-viz",
+  "suggestedPrompts": [
+    "打开论文白板，展开 π0.5 公式 (1) 的完整推导链",
+    "帮我加载 arXiv 论文 2504.16054 并在论文白板中打开 Method 章节",
+    "汇总我在这篇论文白板上记下的所有笔记和框选问答"
+  ]
+}

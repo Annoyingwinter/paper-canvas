@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>π0.5 一页看懂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;600&family=Noto+Sans+SC:wght@400;600;700&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a study plate for one robotics paper, calm and exact
+   IDEA a lab poster: the method drawn as a working pipeline, formulas as labelled specimens
+   PICTURE the inference pipeline (see → think → act → move) with "same model" bracket
+   COLOUR oxford blue band, white panels, magenta for results; five term inks for formula parts
+   TYPE Red Hat Display + Red Hat Text with Noto Sans SC; STIX Two for math
+   LAYOUT title band with 3 takeaways, pipeline full width under it; cards stack below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#10162a,#e8ecf6);--mute:light-dark(#4d5670,#a5aec6);--band:#0b1f4b;--panel:light-dark(#f4f6fb,#0e1a3d);--line:light-dark(#d9deea,#24325e);--acc:light-dark(#e0115f,#ff4d8a);
+--c1:light-dark(#e0115f,#ff5c93);--c2:light-dark(#0a7f86,#3fd0d6);--c3:light-dark(#b45500,#ffa04a);--c4:light-dark(#2456c8,#86a8ff);--c5:light-dark(#7a35c2,#c39bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Red Hat Text","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans SC",sans-serif;line-height:1.12;letter-spacing:-.015em;margin:0}
+h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px;text-wrap:balance}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px}
+.top{background:var(--band);color:#fff}
+.top .lead{font-size:18px;color:#cfd8ef;max-width:62ch;margin-top:12px}
+.take{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.take div{border-top:2px solid #ff4d8a;padding-top:8px;color:#e8ecf6}
+.take b{display:block;color:#fff;font-size:17px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:28px;position:relative}
+.st{background:#fff;color:#10162a;border-radius:10px;padding:14px;position:relative}
+.st svg{width:100%;height:96px;display:block;margin-bottom:8px}
+.st h3{font-size:17px}
+.st p{font-size:14.5px;color:#4d5670;margin:0}
+.st:not(:last-child)::after{content:"";position:absolute;right:-17px;top:56px;border:7px solid transparent;border-left:10px solid #ff4d8a}
+.same{grid-column:2/4;border:1.5px dashed #8fa3d9;border-top:0;border-radius:0 0 10px 10px;margin-top:-14px;padding:8px 10px 4px;text-align:center;color:#cfd8ef;font-size:14.5px}
+.loop{grid-column:1/-1;color:#cfd8ef;font-size:14.5px;margin-top:-8px}
+.dot{position:absolute;top:60px;left:0;width:12px;height:12px;border-radius:50%;background:#ff4d8a;box-shadow:0 0 0 4px #ff4d8a44;animation:run 6s linear infinite}
+@keyframes run{0%{left:2%}100%{left:96%}}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14.5px;padding:6px 10px;border-radius:6px;background:var(--panel)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.intro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.intro div{background:var(--panel);border-radius:10px;padding:14px 16px}
+.intro b{display:block;font-family:"Red Hat Display","Noto Sans SC";font-size:15px;color:var(--acc)}
+.card{border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.5vw,26px);margin-top:22px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}
+.card .say{font-size:18px;font-weight:600;margin-bottom:12px}
+.eq{font-family:"STIX Two Text","Cambria Math",Georgia,serif;font-size:clamp(19px,2.4vw,25px);line-height:2.1;background:var(--panel);border-radius:10px;padding:10px 16px;overflow-x:auto;white-space:nowrap}
+.eq i{font-style:italic}
+.t{cursor:pointer;border-radius:5px;padding:1px 3px;border-bottom:2.5px solid currentColor;background:color-mix(in srgb,currentColor 10%,transparent);transition:background .15s}
+.t:hover,.t:focus-visible,.t.on{background:color-mix(in srgb,currentColor 24%,transparent);outline:none}
+.k1{color:var(--c1)}.k2{color:var(--c2)}.k3{color:var(--c3)}.k4{color:var(--c4)}.k5{color:var(--c5)}
+.off{opacity:.28}
+.tip{border-left:3px solid var(--line);padding:6px 0 6px 14px;margin-top:12px;min-height:96px}
+.tip b{display:block}
+.tip span{color:var(--mute);font-size:15.5px}
+.why{font-size:15.5px;color:var(--mute);margin-top:12px}
+.why b{color:var(--ink)}
+.toy{background:var(--panel);border-radius:10px;padding:14px 16px;font-size:15.5px}
+.toy h3{font-size:16px}
+.toy code,.num{font-family:ui-monospace,Consolas,monospace;font-size:14.5px;white-space:nowrap}
+.big{font-family:"Red Hat Display";font-size:28px;font-weight:700;color:var(--acc)}
+button,.seg label{font:600 15px "Red Hat Text","Noto Sans SC",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.seg input{position:absolute;opacity:0}
+.seg label{display:inline-flex;align-items:center}
+.seg input:checked+label{background:var(--band);color:#fff;border-color:var(--band)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.fig{position:relative;height:300px;margin:8px 0}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13.5px "Red Hat Text","Noto Sans SC",sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.rows{display:grid;gap:8px;margin-top:10px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.bar{height:30px;border-radius:6px;display:flex;align-items:center;padding:0 10px;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Red Hat Display","Noto Sans SC"}
+.mask td,.mask th{text-align:center;padding:6px;font-size:13.5px}
+.mask td.y{background:color-mix(in srgb,var(--c4) 55%,transparent);color:#fff}
+.mask td.c{background:color-mix(in srgb,var(--c2) 45%,transparent)}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px}
+.qa div{border-top:2px solid var(--band);padding-top:8px;font-size:15.5px}
+:root[data-theme=dark] .qa div{border-color:#8fa3d9}
+.qa b{display:block;font-family:"Red Hat Display","Noto Sans SC"}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ul{margin:6px 0;padding-left:1.2em}li{margin:4px 0}
+.tag{font-size:13px;color:var(--mute);white-space:nowrap}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.st:nth-of-type(2)::after{display:none}.same{grid-column:1/-1;margin-top:0;border-top:1.5px dashed #8fa3d9;border-radius:10px}.dot{display:none}.card{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.take,.intro,.two{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:minmax(0,1fr)}.st::after{display:none}.row{grid-template-columns:5.5em minmax(0,1fr)}table{font-size:13.5px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none;display:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>π0.5：同一个模型，先想“下一步干嘛”，再出动作</h1>
+<p class="lead">Physical Intelligence，2025（arXiv 2504.16054）。机器人进到训练里从没见过的家里，能把厨房、卧室收拾完，单次任务 10–15 分钟。</p>
+<div class="take">
+<div><b>数据杂着一起训</b>预训练样本里 97.6% 不是目标机器人干家务的数据，而是其他机器人、网页图文、子任务标注。</div>
+<div><b>一个模型分两层</b>同一个网络先用文字说出子任务（“拿起盘子”），再根据这句话生成动作。</div>
+<div><b>训练用离散，推理用连续</b>预训练把动作当文字 token 训，又快又稳；后训练加一个小的动作专家，用 10 步去噪输出平滑动作。</div>
+</div>
+<div class="pipe" aria-label="推理流程">
+<span class="dot" aria-hidden="true"></span>
+<div class="st">
+<svg viewBox="0 0 200 96" aria-hidden="true"><g fill="#0b1f4b"><rect x="8" y="10" width="40" height="28" rx="5"/><rect x="56" y="10" width="40" height="28" rx="5"/><rect x="8" y="46" width="40" height="28" rx="5"/><rect x="56" y="46" width="40" height="28" rx="5"/></g><g fill="#86a8ff"><circle cx="28" cy="24" r="8"/><circle cx="76" cy="24" r="8"/><circle cx="28" cy="60" r="8"/><circle cx="76" cy="60" r="8"/></g><g fill="#e0115f"><rect x="112" y="40" width="9" height="34" rx="2"/><rect x="125" y="28" width="9" height="46" rx="2"/><rect x="138" y="50" width="9" height="24" rx="2"/><rect x="151" y="20" width="9" height="54" rx="2"/><rect x="164" y="44" width="9" height="30" rx="2"/><rect x="177" y="34" width="9" height="40" rx="2"/></g><text x="148" y="90" text-anchor="middle" font-size="11" fill="#4d5670" style="stroke:none">关节状态</text></svg>
+<h3>1 看 + 听</h3><p>4 路相机（前、后、两个手腕）+ 18–19 维机器人状态 + 一句总指令“把碗碟放进水槽”。</p></div>
+<div class="st">
+<svg viewBox="0 0 200 96" aria-hidden="true"><path d="M14 14h172a10 10 0 0 1 10 10v36a10 10 0 0 1-10 10H74l-22 18v-18H14A10 10 0 0 1 4 60V24a10 10 0 0 1 10-10z" fill="#0b1f4b"/><text x="100" y="49" text-anchor="middle" font-size="22" fill="#fff" style="stroke:none;font-weight:700">拿起盘子</text></svg>
+<h3>2 想（高层推理）</h3><p>模型像写文字一样，一个字一个字地生成当前该做的子任务。</p></div>
+<div class="st">
+<svg viewBox="0 0 200 96" aria-hidden="true"><g fill="#a5aec6"><circle cx="14" cy="30" r="3"/><circle cx="22" cy="70" r="3"/><circle cx="30" cy="18" r="3"/><circle cx="38" cy="58" r="3"/><circle cx="46" cy="80" r="3"/><circle cx="54" cy="36" r="3"/></g><path d="M66 48h18" stroke="#e0115f" stroke-width="3"/><path d="M80 42l8 6-8 6" fill="none" stroke="#e0115f" stroke-width="3"/><path d="M98 70C120 70 124 26 146 26S172 62 194 50" fill="none" stroke="#e0115f" stroke-width="4" stroke-linecap="round"/><text x="146" y="90" text-anchor="middle" font-size="11" fill="#4d5670" style="stroke:none">10 步去噪</text></svg>
+<h3>3 做（低层推理）</h3><p>动作专家从纯噪声出发，去噪 10 步，得到未来 50 步 × 18 维的动作块。</p></div>
+<div class="st">
+<svg viewBox="0 0 200 96" aria-hidden="true"><rect x="40" y="76" width="120" height="14" rx="7" fill="#0b1f4b"/><path d="M100 76V48l38-20 26 16" fill="none" stroke="#0b1f4b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="48" r="7" fill="#e0115f"/><circle cx="138" cy="28" r="7" fill="#e0115f"/><path d="M160 40l14 4M160 48l14-4" stroke="#0b1f4b" stroke-width="5" stroke-linecap="round"/></svg>
+<h3>4 执行</h3><p>机器人以 50 Hz 执行动作块，用简单的 PD 控制器跟踪目标位姿。没有轨迹规划，也没有碰撞检测。</p></div>
+<div class="same">2 和 3 是<b>同一个模型</b>：PaliGemma 2B 负责“想”，外挂 3 亿参数的动作专家负责“做”</div>
+<div class="loop">执行完一个动作块，就带着新画面回到第 1 步。子任务每一轮都重新预测，所以中途出错也能改主意。</div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="章节">
+<a href="#intro">压缩引言</a><a href="#f1">公式 1 分两层</a><a href="#f2">公式 2 去噪</a><a href="#f3">公式 3 损失</a><a href="#train">训练流程</a><a href="#mask">谁能看谁</a><a href="#exp">实验结论</a><a href="#act">对比 ACT</a><a href="#skip">可跳过与疑点</a>
+</nav>
+
+<main>
+<section class="band" id="intro"><div class="wrap">
+<h2>引言和相关工作，压成三句</h2>
+<div class="intro">
+<div><b>要解决</b>VLA（视觉-语言-动作模型）能不能走出实验室，在完全陌生的家里完成长任务。</div>
+<div><b>之前卡在</b>大多数 VLA 只在和训练数据很像的环境里测试；想靠多采数据把所有家都覆盖一遍，不现实。</div>
+<div><b>这篇的招</b>把各种来源的数据塞进同一个模型一起训（co-training），推理时让它像思维链一样，先说子任务，再出动作。</div>
+</div>
+<p class="why">相关工作这一节只需记一句：以前的“高层规划 + 低层执行”通常用两个模型（比如 SayCan），π0.5 用<b>同一个模型</b>完成两层。</p>
+</div></section>
+
+<section class="band" id="f1" style="padding-top:0"><div class="wrap">
+<h2>公式 1：把“猜动作”拆成两步</h2>
+<div class="card">
+<div>
+<p class="say">联合概率 = 低层（看子任务出动作）× 高层（看总指令出子任务）</p>
+<div class="eq" data-g="g1">
+<span class="t k5" tabindex="0" data-k="pi"><i>π<sub>θ</sub></i></span>(<span class="t k1" tabindex="0" data-k="a"><i>a</i><sub>t:t+H</sub></span>, <span class="t k2" tabindex="0" data-k="lh"><i>ℓ̂</i></span> <span class="t k3" tabindex="0" data-k="bar">|</span> <span class="t k4" tabindex="0" data-k="o"><i>o<sub>t</sub></i></span>, <span class="t k3" tabindex="0" data-k="l"><i>ℓ</i></span>)
+= <i>π<sub>θ</sub></i>(<i>a</i><sub>t:t+H</sub> | <i>o<sub>t</sub></i>, <i>ℓ̂</i>) <span class="t k5" tabindex="0" data-k="dot">·</span> <i>π<sub>θ</sub></i>(<i>ℓ̂</i> | <i>o<sub>t</sub></i>, <i>ℓ</i>)
+</div>
+<div class="tip" id="g1"><b>点公式里的彩色块</b><span>每个符号都会解释它是什么东西、形状多大、在机器人上对应什么。</span></div>
+<p class="why"><b>重点在右边第一项：</b>低层的条件里只有子任务 ℓ̂，没有总指令 ℓ。动作只需要知道“拿起盘子”，不需要知道“收拾厨房”。好处是低层可以直接用其他机器人的数据训练（那些数据里只有短指令），高层则可以用网页数据和人给的口头指导来训练。</p>
+</div>
+<div class="toy">
+<h3>玩具例子：换一个总指令，看两层各输出什么</h3>
+<div class="seg" role="radiogroup">
+<input type="radio" name="cmd" id="cmd0" value="0" checked><label for="cmd0">把碗碟放进水槽</label>
+<input type="radio" name="cmd" id="cmd1" value="1"><label for="cmd1">收拾卧室</label>
+<input type="radio" name="cmd" id="cmd2" value="2"><label for="cmd2">把东西放进抽屉</label>
+</div>
+<div id="hl"></div>
+<p class="tag">子任务序列是示意，措辞参照论文图中的例子，并非原文给出的完整输出。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="f2" style="padding-top:0"><div class="wrap">
+<h2>公式 2：流匹配，把噪声一步步推成动作</h2>
+<div class="card">
+<div>
+<p class="say">训练时把真动作和噪声按比例混合，让网络说出“噪声相对动作的方向”</p>
+<div class="eq" data-g="g2">
+<span class="t k2" tabindex="0" data-k="mix"><i>a</i><sup>τ,ω</sup></span> = <span class="t k3" tabindex="0" data-k="tau"><i>τ</i></span> <span class="t k1" tabindex="0" data-k="ac"><i>a</i></span> + (1 − <i>τ</i>) <span class="t k4" tabindex="0" data-k="om"><i>ω</i></span>,&nbsp;&nbsp; <i>ω</i> ~ 𝒩(0, <i>I</i>),&nbsp;&nbsp; 目标 = <span class="t k5" tabindex="0" data-k="v"><i>ω</i> − <i>a</i></span>
+</div>
+<div class="tip" id="g2"><b>点公式里的彩色块</b><span>右边的小实验可以拖动 τ，看半成品动作在噪声和真动作之间移动。</span></div>
+<p class="why"><b>为什么不直接用 MSE 回归动作？</b>同一个画面下，人类示范可能一次从左边绕过杯子、一次从右边绕。MSE 会学成两者的平均，正好撞上杯子。流匹配学的是一个“从噪声走到动作”的过程，不同的噪声起点可以走到不同的合理动作，所以能同时保留“左绕”和“右绕”。ACT 用 CVAE 也是为了解决这个问题。</p>
+<p class="why"><b>为什么推理只需要 10 步？</b>混合是一条直线，所以理想情况下箭头在整条线上都一样，少走几步也不会偏太多。</p>
+</div>
+<div class="toy">
+<h3>玩具例子：动作只有 2 维（比如手往前多少、往上多少）</h3>
+<div class="fig"><svg id="flow" role="img" aria-label="噪声与真动作之间的直线插值"></svg></div>
+<label for="tau">τ = <span id="tauv" class="num">0.30</span></label>
+<input type="range" id="tau" min="0" max="1" step="0.01" value="0.3">
+<div id="flowNum" class="num" style="white-space:normal"></div>
+<div class="seg"><button id="run">推理：从噪声走 10 步</button><button id="reroll">重抽噪声 ω</button></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="f3" style="padding-top:0"><div class="wrap">
+<h2>公式 3：一个损失管两种动作表示</h2>
+<div class="card">
+<div>
+<p class="say">文字和离散动作 token 用分类损失，连续动作用平方误差，α 决定开不开第二项</p>
+<div class="eq" data-g="g3">
+<span class="t k5" tabindex="0" data-k="E">𝔼<sub>𝒟,τ,ω</sub></span>[ <span class="t k1" tabindex="0" data-k="CE"><i>H</i>(<i>x</i><sub>1:M</sub>, <i>f</i><sup>ℓ</sup><sub>θ</sub>(<i>o<sub>t</sub></i>, <i>ℓ</i>))</span>
++ <span class="t k3 sec" tabindex="0" data-k="al"><i>α</i></span><span class="sec"> ‖ <span class="t k4" tabindex="0" data-k="v3"><i>ω</i> − <i>a</i><sub>t:t+H</sub></span> − <span class="t k2" tabindex="0" data-k="fa"><i>f</i><sup>a</sup><sub>θ</sub>(<i>a</i><sup>τ,ω</sup><sub>t:t+H</sub>, <i>o<sub>t</sub></i>, <i>ℓ</i>)</span> ‖²</span> ]
+</div>
+<div class="tip" id="g3"><b>点公式里的彩色块</b><span>切换右边的训练阶段，看第二项什么时候生效。</span></div>
+<p class="why"><b>这样设计的原因：</b>用 FAST 把动作压成离散 token 训练，比纯扩散训练省算力（论文里 π0 训到 30 万步仍然不如 π0.5）。但离散 token 推理时只能一个一个生成，太慢，所以后训练再接上流匹配动作专家，推理时一次并行出 50 步。两种动作表示在注意力里互相看不见，不会互相“抄答案”。</p>
+</div>
+<div class="toy">
+<h3>玩具例子：算一次损失</h3>
+<div class="seg" role="radiogroup">
+<input type="radio" name="ph" id="ph0" value="0"><label for="ph0">预训练 α = 0</label>
+<input type="radio" name="ph" id="ph1" value="10" checked><label for="ph1">后训练 α = 10</label>
+</div>
+<p>文字头给正确 token“盘子”的概率 <span class="num">p = 0.70</span><br>交叉熵 <span class="num">= −ln 0.70 = 0.357</span></p>
+<p>真箭头 <span class="num">ω − a = (−1.80, 1.30)</span><br>动作专家猜 <span class="num">(−1.60, 1.10)</span><br>平方误差 <span class="num">= 0.2² + 0.2² = 0.080</span></p>
+<p>总损失 = <span class="num" id="lossF"></span></p>
+<div class="big" id="loss"></div>
+<p class="tag">真实情况下箭头是 50×18 个数，这里只取 2 维；p 和猜测值是编的玩具数字。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="train" style="background:var(--panel)"><div class="wrap">
+<h2>训练分两段：先用 28 万步学广，再用 8 万步学专</h2>
+<div class="two">
+<div>
+<div class="rows" id="steps"></div>
+<p class="why" style="margin-top:14px">后训练只保留成功且不太长的 MM、ME 数据，去掉实验室的 CE 数据，并新增 VI 数据：专家实时用语言指挥机器人（“现在去拿枕头”），相当于给高层做示范。动作专家在后训练开始时随机初始化。</p>
+</div>
+<div>
+<h3>数据配方（缩写在论文里反复出现）</h3>
+<table><thead><tr><th>缩写</th><th>是什么</th><th>主要喂给</th></tr></thead><tbody id="mix"></tbody></table>
+<div class="rows"><div class="row"><span>预训练样本</span><div style="display:flex;gap:2px"><div class="bar" style="width:2.4%;background:var(--c1);padding:0"></div><div class="bar" style="flex:1;background:var(--band)">97.6% 来自其他来源</div></div></div></div>
+<p class="tag">只有 2.4% 是目标移动机器人干家务的数据（约 400 小时，约 100 个家）。来源：§I、§IV-C。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="mask"><div class="wrap">
+<h2>注意力掩码：谁能看见谁</h2>
+<div class="two">
+<div class="scroll"><table class="mask"><thead><tr><th>行看列 →</th><th>图像</th><th>指令</th><th>状态</th><th>子任务</th><th>FAST 动作</th><th>动作专家</th></tr></thead><tbody id="mk"></tbody></table></div>
+<div>
+<p>深色表示双向都能看，浅色表示只能看前面的（自回归），空白表示看不见。</p>
+<ul>
+<li>图像、指令、状态组成前缀，前缀内部全部互相可见。</li>
+<li>FAST 动作 token 能看前缀，以及自己前面的动作 token。</li>
+<li>动作专家能看前缀，专家 token 之间也互相可见，但<b>看不见 FAST token</b>，防止直接抄离散版本的答案。</li>
+<li>VLM 那一侧没有任何 token 能看动作专家，信息只从 VLM 流向专家。</li>
+</ul>
+<p class="tag">子任务这一行列是根据“动作以子任务为条件”推出来的 [推断]，附录原文只写了前缀、FAST 和动作专家三类。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="exp" style="background:var(--panel)"><div class="wrap">
+<h2>实验：五个问题，五句结论</h2>
+<div class="qa" id="qa"></div>
+<p class="tag" style="margin-top:12px">论文里的具体数字都画在图上，这里只写正文明确说出的结论，不估读图上的数值。</p>
+</div></section>
+
+<section class="band" id="act"><div class="wrap">
+<h2>和你熟悉的 ACT 放一起看</h2>
+<div class="scroll"><table><thead><tr><th></th><th>ACT</th><th>π0.5</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<p class="tag">ACT 一列按 ACT 原论文（Zhao et al. 2023）的设置。</p>
+</div></section>
+
+<section class="band" id="skip" style="padding-top:0"><div class="wrap">
+<div class="two">
+<div>
+<h2>第一遍可以跳过</h2>
+<ul>
+<li>τ 的采样分布：Beta(1.5, 1)，多抽噪声较大的时刻 [推断：按本文 τ 的方向]。照搬 π0 的做法。</li>
+<li>时间步编码：正弦编码 → 两层 swish MLP → adaptive RMSNorm 注入每一层，π0 是把 τ 直接拼进动作。</li>
+<li>动作归一化：每个维度按 1%/99% 分位数缩放到 [−1, 1]；维度少的机器人补零，对齐到最大的动作维度。</li>
+<li>图像增强：95% 随机裁剪、±5° 旋转、颜色抖动。</li>
+<li>网络尺寸：VLM 宽 2048、深 18 层；动作专家宽 1024，约 3 亿参数。</li>
+</ul>
+</div>
+<div>
+<h2>读原文时容易卡住的地方</h2>
+<ul>
+<li><b>H 一个字母两个意思：</b>公式 3 里的 H(·,·) 是交叉熵，下标 t:t+H 里的 H 是动作长度。附录写的是动作长度 50，所以 H = 49（t 到 t+H 两端都算）。</li>
+<li><b>τ 的方向：</b>本文写成 τ = 1 是干净动作；π0 的开源代码里 τ = 1 是纯噪声，方向相反 [推断：凭对 openpi 代码的印象，未现场核对]。看代码时以代码为准。</li>
+<li><b>“token”很宽泛：</b>文字、图像块、带噪声的连续动作都叫 token。</li>
+</ul>
+<h3 style="margin-top:16px">作者自己承认的局限</h3>
+<ul>
+<li>没见过的把手、难开的柜门仍然会失败。</li>
+<li>手臂挡住要擦的污渍时就看不到了（部分可观测）。</li>
+<li>高层会分心，比如反复开关抽屉。</li>
+<li>只能处理简单指令；上下文短、没有记忆，跨房间找东西做不了。</li>
+</ul>
+</div>
+</div>
+</div></section>
+</main>
+<footer class="band" style="padding-top:0"><div class="wrap">由 paper-viz skill 从 arXiv LaTeX 源码生成。公式和数字取自原文正文与附录，标 [推断] 的是讲解者自己的理解。</div></footer>
+
+<script>
+{
+const T={
+pi:['π_θ：模型（策略 policy）','就是那个神经网络，θ 是它的全部参数。等号两边出现的三个 π_θ 是同一个网络，只是喂进去的东西不同。'],
+a:['a_{t:t+H}：动作块（action chunk）','从当前时刻 t 开始往后 50 步的动作，每步 18–19 个数：两条 6 自由度机械臂、两个夹爪、底盘速度、躯干升降。形状约 50×18。来源：附录 H=49，§IV-F。'],
+lh:['ℓ̂：子任务（模型自己说的话）','模型生成的一小段文字，例如“拿起盘子”。训练网页数据时，它也可以是问答题的答案。'],
+o:['o_t：当前观测','这一刻看到的全部信息：多路相机图像 I¹…Iⁿ，加上机器人状态 q_t（关节角、夹爪、升降、底盘速度）。高层用 4 路相机，低层用两个手腕相机和前视相机。'],
+l:['ℓ：总指令','人给的整体任务，例如“把碗碟放进水槽”。'],
+bar:['竖线 |：“在……条件下”','p(A | B) 读作“已知 B 时 A 的概率”。竖线左边是要猜的，右边是已经知道的。'],
+dot:['乘号：分两步走','概率的链式法则：先猜子任务，再根据子任务猜动作，和思维链（CoT）“先想再做”一样。'],
+mix:['a^{τ,ω}：半成品动作','噪声和真动作按 τ 混合。τ = 0.3 时就是 30% 真动作加 70% 噪声。这是喂给动作专家的输入。'],
+tau:['τ：流匹配时间，0 到 1','按本文的写法，τ = 0 是纯噪声，τ = 1 是干净动作。训练时每个样本随机抽一个 τ。'],
+ac:['a：真实动作','来自人类遥操作的示范数据，也就是正确答案。'],
+om:['ω ~ N(0, I)：高斯噪声','和动作块形状一样（50×18）的随机数，每个数都独立地从标准正态分布里抽。'],
+v:['ω − a：要学的箭头（速度场）','从真动作指向噪声的方向。因为混合是直线，这个箭头在整条线上都一样。网络看到半成品，要说出这个箭头；推理时逆着箭头走回去。'],
+E:['𝔼：期望，就是对很多样本取平均','下标 𝒟, τ, ω 表示：随机抽一条数据、一个 τ、一份噪声，算括号里的损失，重复很多次取平均。代码里就是对一个 batch 求 mean()。'],
+CE:['H(x, f^ℓ)：交叉熵','离散 token 的分类损失：模型给正确 token 的概率是 p，损失就是 −ln p。这里的 token 包括文字（子任务、问答答案），也包括 FAST 编码后的动作 token。'],
+al:['α：第二项的权重','预训练 α = 0：只有第一项，动作全部当离散 token 训练。后训练 α = 10：加上动作专家的流匹配损失。来源：§IV-B、§IV-D。'],
+v3:['ω − a：真箭头','和公式 2 里的目标是同一个东西。'],
+fa:['f^a_θ(…)：动作专家的猜测','约 3 亿参数的小 transformer。输入半成品动作，通过注意力看前缀里的图像、指令和状态，输出对箭头 ω − a 的猜测。']};
+const show=el=>{const g=document.getElementById(el.closest('.eq').dataset.g),d=T[el.dataset.k];el.closest('.eq').querySelectorAll('.t').forEach(x=>x.classList.toggle('on',x===el));g.innerHTML='';const b=document.createElement('b'),s=document.createElement('span');b.textContent=d[0];s.textContent=d[1];g.append(b,s)};
+document.querySelectorAll('.t').forEach(el=>{el.addEventListener('mouseenter',()=>show(el));el.addEventListener('click',()=>show(el));el.addEventListener('focus',()=>show(el))});
+
+const HL=[['拿起杯子','把杯子放进水槽','拿起盘子','把盘子放进水槽'],['拿起枕头','把枕头放到床头','整理被子','把衣服放进洗衣篮'],['打开抽屉','拿起遥控器','把遥控器放进抽屉','关上抽屉']];
+const hl=document.getElementById('hl');
+const renderHL=i=>{hl.innerHTML=HL[i].map((s,j)=>`<div class="row"><span class="tag">第 ${j+1} 轮高层</span><div class="bar" style="background:var(--c2);width:${60+j*8}%">“${s}” → 低层出 50 步动作</div></div>`).join('')};
+document.querySelectorAll('input[name=cmd]').forEach(r=>r.addEventListener('change',()=>renderHL(+r.value)));renderHL(0);
+
+const A=[0.6,-0.4];let O=[-1.2,0.9],trail=[];
+const s=document.getElementById('flow'),tau=document.getElementById('tau');
+const f2=n=>(n>=0?' ':'')+n.toFixed(2);
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,m=26,R=1.7,sc=Math.min(W,H*1.3)/2/R*0.92,cx=W/2,cy=H/2,X=x=>cx+x*sc,Y=y=>cy-y*sc*0.76;const t=+tau.value,P=[t*A[0]+(1-t)*O[0],t*A[1]+(1-t)*O[1]],V=[O[0]-A[0],O[1]-A[1]];
+let g=`<line x1="${m}" y1="${Y(0)}" x2="${W-m}" y2="${Y(0)}" stroke="var(--line)"/><line x1="${X(0)}" y1="${m/2}" x2="${X(0)}" y2="${H-m/2}" stroke="var(--line)"/>`;
+g+=`<line x1="${X(O[0])}" y1="${Y(O[1])}" x2="${X(A[0])}" y2="${Y(A[1])}" stroke="var(--mute)" stroke-dasharray="4 5"/>`;
+g+=trail.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="var(--c2)" opacity=".55"/>`).join('');
+const ex=P[0]+V[0]*0.22,ey=P[1]+V[1]*0.22;g+=`<line x1="${X(P[0])}" y1="${Y(P[1])}" x2="${X(ex)}" y2="${Y(ey)}" stroke="var(--c5)" stroke-width="3" marker-end="url(#ah)"/>`;
+g+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c5)"/></marker></defs>`;
+g+=`<circle cx="${X(O[0])}" cy="${Y(O[1])}" r="8" fill="var(--c4)"/><text x="${X(O[0])}" y="${Y(O[1])-14}" text-anchor="middle" fill="var(--c4)">ω 噪声</text>`;
+g+=`<circle cx="${X(A[0])}" cy="${Y(A[1])}" r="8" fill="var(--c1)"/><text x="${X(A[0])}" y="${Y(A[1])+24}" text-anchor="middle" fill="var(--c1)">a 真动作</text>`;
+g+=`<circle cx="${X(P[0])}" cy="${Y(P[1])}" r="9" fill="var(--c2)" stroke="var(--panel)" stroke-width="3"/>`;
+s.innerHTML=g;document.getElementById('tauv').textContent=t.toFixed(2);
+document.getElementById('flowNum').innerHTML=`a<sup>τ,ω</sup> = ${t.toFixed(2)}·(${f2(A[0])},${f2(A[1])}) + ${(1-t).toFixed(2)}·(${f2(O[0])},${f2(O[1])}) = <b style="color:var(--c2)">(${f2(P[0])},${f2(P[1])})</b><br>紫箭头 = 目标 ω − a = (${f2(V[0])},${f2(V[1])})，图上缩短画`};
+const ro=new ResizeObserver(draw);ro.observe(s);tau.addEventListener('input',()=>{trail=[];draw()});
+let timer=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.getElementById('run').addEventListener('click',()=>{clearInterval(timer);trail=[];let k=0;const step=()=>{tau.value=k/10;trail.push([k/10*A[0]+(1-k/10)*O[0],k/10*A[1]+(1-k/10)*O[1]]);draw();k++;if(k>10)clearInterval(timer)};if(reduce){while(k<=10)step()}else{step();timer=setInterval(step,260)}});
+document.getElementById('reroll').addEventListener('click',()=>{const r=()=>{let u=1-Math.random(),v=Math.random();return Math.max(-1.6,Math.min(1.6,Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)))};O=[r(),r()];trail=[];tau.value=0;draw()});
+
+const loss=()=>{const a=+document.querySelector('input[name=ph]:checked').value,ce=-Math.log(0.7),ms=0.08;document.querySelectorAll('#f3 .sec').forEach(e=>e.classList.toggle('off',a===0));document.getElementById('lossF').textContent=`0.357 + ${a} × 0.080`;document.getElementById('loss').textContent=(ce+a*ms).toFixed(3)};
+document.querySelectorAll('input[name=ph]').forEach(r=>r.addEventListener('change',loss));loss();
+
+const ST=[['预训练',280,'var(--band)','28 万步 · α = 0 · 全部离散 token（文字 + FAST 动作）· 数据 MM ME CE HL WD'],['后训练',80,'var(--c1)','8 万步 · α = 10 · 新增动作专家 · 数据 MM ME HL WD VI']];
+document.getElementById('steps').innerHTML=ST.map(r=>`<div class="row"><span><b>${r[0]}</b></span><div class="bar" style="width:${r[1]/280*100}%;background:${r[2]}">${r[1]}k 步</div></div><div class="row"><span></span><span class="tag" style="white-space:normal">${r[3]}</span></div>`).join('');
+const MX=[['MM','目标移动机器人在约 100 个家里干家务，约 400 小时','低层'],['ME','固定式单臂/双臂在很多不同的家里采集','低层'],['CE','实验室里各种机器人的任务，加上开源 OXE','低层，仅预训练'],['HL','给机器人数据标注子任务文字和目标框','高层'],['WD','网页图文：看图说话、问答、物体定位','高层 / 语义'],['VI','专家实时口头指挥机器人的示范','高层，仅后训练']];
+document.getElementById('mix').innerHTML=MX.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const N=['图像','指令','状态','子任务','FAST 动作','动作专家'],M=[['y','y','y','','',''],['y','y','y','','',''],['y','y','y','','',''],['c','c','c','c','',''],['c','c','c','c','c',''],['y','y','y','y','','y']];
+document.getElementById('mk').innerHTML=M.map((r,i)=>`<tr><th>${N[i]}</th>${r.map(c=>`<td class="${c}">${c==='y'?'●':c==='c'?'◐':''}</td>`).join('')}</tr>`).join('');
+const QA=[['能在真实新家里干活吗？','在 3 个训练时没见过的真实家里，厨房和卧室任务都能持续完成，单个任务持续 2–5 分钟、包含多个阶段；表现和模拟家里的测试一致。'],['训练用的家越多越好吗？','是。地点从 3 个增加到 104 个，成功率和语言跟随率都在上升。104 个地点的模型，接近直接在测试家里训练的对照模型。'],['配方里每种数据都有用吗？','去掉 ME 或 CE 都会明显变差，两个都去掉更差。去掉网页数据 WD 对整体任务影响不显著，但遇到没见过类别的物体时，语言跟随明显变差。'],['比 π0 强吗？','明显强于 π0 和加强版 π0-FAST+Flow。π0 即使训到 30 万步也追不上，说明用 FAST token 训练更省算力。'],['高层推理重要吗？','完整的 π0.5 最好，甚至超过由人类专家当高层的设置。第二好的是“implicit HL”：训练里有子任务数据，但推理时不显式输出。VI 只占高层数据约 11%，去掉却明显变差。零样本 GPT-4 当高层最差。']];
+document.getElementById('qa').innerHTML=QA.map(q=>`<div><b>${q[0]}</b>${q[1]}</div>`).join('');
+const CM=[['动作块','100 步（50 Hz 约 2 秒）','50 步（50 Hz 约 1 秒）'],['动作怎么生成','CVAE 解码器一次输出','流匹配，10 步去噪'],['模型规模','约 8000 万参数','2B VLM + 3 亿动作专家'],['语言','没有','能听指令，还会自己说子任务'],['数据','单任务约 50 条示范','400 小时目标机器人数据 + 其他机器人 + 网页数据'],['泛化目标','同一个场景里做得精细','没见过的家']];
+document.getElementById('cmp').innerHTML=CM.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

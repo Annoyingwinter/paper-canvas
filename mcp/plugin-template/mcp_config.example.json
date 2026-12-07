@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "paper-viz": {
+      "command": "node",
+      "args": [
+        "<ABS_PATH_TO_PAPER_VIZ_REPO>/mcp/src/server.mjs",
+        "--data-dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

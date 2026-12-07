@@ -1,0 +1,22 @@
+{
+  "name": "paper-viz-mcp",
+  "version": "1.0.0",
+  "description": "MCP App & standard stdio MCP server for Paper Canvas (paper-viz)",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "paper-viz-mcp": "./src/server.mjs"
+  },
+  "scripts": {
+    "build": "node ./build-ui.mjs",
+    "start": "node ./src/server.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.1",
+    "@modelcontextprotocol/sdk": "^1.26.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

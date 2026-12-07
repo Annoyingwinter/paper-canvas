@@ -1,0 +1,12 @@
+.env
+.env.*
+/src/
+mcp/
+tests/
+docs/
+cloudflare/
+wrangler.toml
+server.py
+HANDOFF.md
+pi05-canvas/index.v1.html
+pi05-canvas/index.v3.html

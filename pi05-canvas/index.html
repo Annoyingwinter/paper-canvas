@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light">
+<title>π0.5 论文白板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<!-- Minimal floating top-left navigation pill -->
+<div class="float-pill top-left" id="pillLeft">
+  <button class="pill-btn" id="outlineBtn" title="目录与公式导航">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h8M2.5 12h11"/></svg>
+    <span>目录</span>
+  </button>
+  <span class="pill-sep"></span>
+  <span class="paper-badge" id="paperTitleBadge">π0.5 论文白板</span>
+</div>
+
+<!-- Minimal floating top-right action pill -->
+<div class="float-pill top-right" id="pillRight">
+  <button class="pill-btn" id="langBtn" title="原位切换全文中英文（快捷键 T）">
+    <span id="langLabel">原文 ⇄ 中文</span><kbd>T</kbd>
+  </button>
+  <button class="pill-btn" id="notesBtn" title="查看全部笔记与 AI 问答">
+    <span>笔记</span><span class="badge-num" id="notesCount">0</span>
+  </button>
+  <button class="pill-btn" id="loadBtn" title="载入本地 .tex 源码">
+    <span>载入 .tex</span>
+  </button>
+  <button class="pill-btn icon-only" id="settingsBtn" title="DeepSeek 与画布设置" aria-label="设置">
+    <span class="status-dot" id="apiDot"></span>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.3"/><path d="M13.2 8a5.2 5.2 0 0 0-.08-.9l1.45-1.12-1.35-2.34-1.74.54a5.3 5.3 0 0 0-1.56-.9L9.56 1.5H6.44l-.36 1.78a5.3 5.3 0 0 0-1.56.9l-1.74-.54-1.35 2.34 1.45 1.12a5.2 5.2 0 0 0 0 1.8L1.43 10.02l1.35 2.34 1.74-.54c.47.38 1 .69 1.56.9l.36 1.78h3.12l.36-1.78c.56-.21 1.09-.52 1.56-.9l1.74.54 1.35-2.34-1.45-1.12c.05-.3.08-.6.08-.9z"/></svg>
+  </button>
+</div>
+<input type="file" id="fileInput" accept=".tex,.txt" hidden>
+
+<!-- Infinite pure-white canvas viewport -->
+<main id="viewport" aria-label="论文无限画布">
+  <div id="world">
+    <svg id="edgesLayer" class="world-svg"></svg>
+    <article id="paper" aria-label="论文纸面"></article>
+    <svg id="inkLayer" class="world-svg"></svg>
+    <div id="boxesLayer"></div>
+    <div id="cardsLayer"></div>
+    <svg id="overlayLayer" class="world-svg"></svg>
+  </div>
+</main>
+
+<!-- Ink sub-toolbar (only visible when Handwriting mode P is active) -->
+<div class="float-pill ink-bar" id="inkBar" hidden>
+  <div class="seg-group" id="inkToolGroup">
+    <button class="seg-btn on" data-ink-tool="pen" title="细笔">细笔</button>
+    <button class="seg-btn" data-ink-tool="highlighter" title="荧光笔">荧光笔</button>
+    <button class="seg-btn" data-ink-tool="eraser" title="橡皮擦（划过整笔擦除）">橡皮</button>
+  </div>
+  <span class="pill-sep"></span>
+  <div class="swatch-group" id="inkSwatches"></div>
+  <span class="pill-sep"></span>
+  <div class="size-group" id="inkSizes">
+    <button class="size-btn" data-size="1.8" title="细"><i style="width:4px;height:4px"></i></button>
+    <button class="size-btn on" data-size="2.8" title="中"><i style="width:7px;height:7px"></i></button>
+    <button class="size-btn" data-size="4.4" title="粗"><i style="width:10px;height:10px"></i></button>
+  </div>
+  <span class="pill-sep"></span>
+  <button class="pill-btn compact" id="undoBtn" title="撤销（Ctrl+Z）">撤销</button>
+  <button class="pill-btn compact" id="redoBtn" title="重做（Ctrl+Shift+Z）">重做</button>
+</div>
+
+<!-- Bottom-center 4-mode tool dock -->
+<div class="float-pill bottom-dock" id="toolDock" role="toolbar" aria-label="画布工具">
+  <button class="dock-btn on" data-mode="read" title="阅读 / 选择 / 拖空白平移（V）">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3.2 2.2l9.6 4.4-4.2 1.5-1.5 4.2-3.9-10.1z"/></svg>
+    <span>阅读</span><kbd>V</kbd>
+  </button>
+  <button class="dock-btn" data-mode="draw" title="手写笔 / 荧光笔 / 橡皮（P）">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.6 2.4l2 2-8.2 8.2-2.7.7.7-2.7 8.2-8.2z"/></svg>
+    <span>手写</span><kbd>P</kbd>
+  </button>
+  <button class="dock-btn" data-mode="text" title="任意位置点一下直接打字（A）">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3.5h10M8 3.5v9.5M5.8 13h4.4"/></svg>
+    <span>文字</span><kbd>A</kbd>
+  </button>
+  <button class="dock-btn" data-mode="ask" title="框选论文公式或段落问 DeepSeek（Q）">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2.4 2"><rect x="2.2" y="2.8" width="11.6" height="10.4" rx="2"/></svg>
+    <span>框选问 AI</span><kbd>Q</kbd>
+  </button>
+  <span class="pill-sep"></span>
+  <div class="zoom-group">
+    <button class="pill-btn compact" id="zoomOutBtn" aria-label="缩小">−</button>
+    <button class="pill-btn compact zoom-val" id="zoomResetBtn" title="重置到舒适阅读比例">100%</button>
+    <button class="pill-btn compact" id="zoomInBtn" aria-label="放大">＋</button>
+  </div>
+</div>
+
+<!-- Text selection quick action bar -->
+<div class="float-pill sel-bar" id="selBar" hidden>
+  <button class="pill-btn compact accent-ai" id="selHostAskBtn" hidden>AI 详细分析</button>
+  <span class="pill-sep" id="selHostSep" hidden></span>
+  <button class="pill-btn compact accent-ai" id="selAskBtn">AI 详细分析</button>
+  <span class="pill-sep"></span>
+  <button class="pill-btn compact" id="selNoteBtn">记笔记</button>
+</div>
+
+<!-- Left slide-over Outline & Formula TOC drawer -->
+<aside class="drawer left" id="outlineDrawer" aria-label="目录与公式导航">
+  <header class="drawer-hd">
+    <h2>目录与推导</h2>
+    <button class="icon-close" data-close-drawer="outlineDrawer" aria-label="关闭">×</button>
+  </header>
+  <div class="drawer-bd">
+    <div class="drawer-sec" id="outlineFormulasBlock">
+      <div class="drawer-label">核心公式推导链</div>
+      <div class="toc-list" id="formulaToc"></div>
+    </div>
+    <div class="drawer-sec" id="outlineSectionsBlock">
+      <div class="drawer-label">论文章节（点击跳转 / 展开）</div>
+      <div class="toc-list" id="sectionToc"></div>
+    </div>
+    <div class="drawer-sec">
+      <div class="drawer-label">快捷操作</div>
+      <div class="drawer-actions">
+        <button class="soft-btn" id="expandAllSecBtn">展开全部章节</button>
+        <button class="soft-btn" id="collapseDefaultSecBtn">恢复精简折叠</button>
+        <button class="soft-btn" id="translateAllBtn">DeepSeek 翻译全文</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Right slide-over Notes & AI Q&A summary drawer -->
+<aside class="drawer right" id="notesDrawer" aria-label="笔记与问答汇总">
+  <header class="drawer-hd">
+    <h2>笔记与问答</h2>
+    <div class="drawer-hd-actions">
+      <button class="soft-btn" id="copyMdBtn">复制 Markdown</button>
+      <button class="icon-close" data-close-drawer="notesDrawer" aria-label="关闭">×</button>
+    </div>
+  </header>
+  <div class="drawer-bd" id="notesList"></div>
+</aside>
+
+<!-- Lightweight Settings Modal -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <header class="modal-hd">
+      <h2 id="settingsTitle">DeepSeek 与画布设置</h2>
+      <button class="icon-close" id="closeSettingsBtn" aria-label="关闭">×</button>
+    </header>
+    <div class="modal-bd">
+      <div class="proxy-status" id="proxyStatusBanner">正在检测本地 /api/chat 代理状态…</div>
+
+      <label class="field" id="translateProviderField" hidden>
+        <span>中英互译引擎（MCP 客户端）</span>
+        <select id="cfgTranslateProvider">
+          <option value="auto">自动（有 DeepSeek Key 用 DeepSeek，无 Key 自动用当前对话 AI）</option>
+          <option value="host">始终用当前对话客户端 AI（免 Key，自动写回纸面）</option>
+          <option value="deepseek">始终用 DeepSeek API</option>
+        </select>
+        <small class="field-hint">使用客户端 AI 翻译时，按 T / F 会交给当前对话模型翻译并自动原位同步回白板。</small>
+      </label>
+
+      <label class="field">
+        <span>DeepSeek API Key（仅存本机浏览器，不上传）</span>
+        <input type="password" id="cfgApiKey" placeholder="sk-...（若服务端已配置 .env 可留空）" autocomplete="off">
+      </label>
+
+      <label class="field">
+        <span>模型</span>
+        <select id="cfgModel">
+          <option value="deepseek-chat">deepseek-chat（推荐 · 快且便宜）</option>
+          <option value="deepseek-reasoner">deepseek-reasoner（深度推理）</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>自定义 API Base URL（可选，默认 https://api.deepseek.com）</span>
+        <input type="url" id="cfgApiBase" placeholder="留空使用默认官方接口；修改时必须同时填上方 Key">
+        <small class="field-hint">安全规则：使用自定义 Base URL 时必须填写你自己的 API Key，且仅允许 https:// 公网地址。</small>
+      </label>
+
+      <label class="field-check">
+        <input type="checkbox" id="cfgPenDirect" checked>
+        <span>触控笔直写（检测到 Apple Pencil / 数位笔时，即使在阅读模式下也直接书写，手指保持平移缩放）</span>
+      </label>
+
+      <div class="shortcut-cheat">
+        <span>快捷键：</span>
+        <code>T</code> 全文中英互换 ·
+        <code>F</code> 悬停单段互换 ·
+        <code>V/P/A/Q</code> 切工具 ·
+        <code>Space+拖</code> 平移 ·
+        <code>Ctrl+滚轮</code> 缩放
+      </div>
+    </div>
+    <footer class="modal-ft">
+      <button class="soft-btn" id="resetViewBtn">重置画布视角</button>
+      <button class="soft-btn" id="clearApiKeyBtn" hidden>清除已保存 Key</button>
+      <span style="flex:1"></span>
+      <button class="primary-btn" id="saveSettingsBtn">保存设置</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Live translation progress bar (stays visible so user sees active progress) -->
+<div id="translateBanner" class="translate-banner" role="status" aria-live="polite" hidden>
+  <div class="tb-top">
+    <span class="tb-spin" aria-hidden="true"></span>
+    <span class="tb-msg" id="tbMsg">正在翻译…</span>
+    <button class="tb-btn" id="tbSyncBtn" hidden>刷新同步</button>
+    <button class="tb-btn" id="tbCancelBtn">停止</button>
+  </div>
+  <div class="tb-track"><i class="tb-fill" id="tbFill"></i></div>
+</div>
+
+<!-- Minimal floating toast -->
+<div id="toast" role="status" aria-live="polite" hidden>
+  <span id="toastMsg"></span>
+  <button id="toastAction" hidden></button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
